@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Splitwise Clone</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="logo">S</div>
+          <div>
+            <div class="brand-name">Splitwise</div>
+            <div class="brand-sub">Smart shared expenses</div>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <button class="nav-item active" data-tab="home">Home</button>
+          <button class="nav-item" data-tab="dashboard">Dashboard</button>
+          <button class="nav-item" data-tab="people">People</button>
+          <button class="nav-item" data-tab="expenses">Expenses</button>
+          <button class="nav-item" data-tab="settle">Smart Settle</button>
+          <button class="nav-item" data-tab="settings">Settings</button>
+        </nav>
+
+        <div class="sidebar-foot">
+          <div class="chip">Frontend-only demo</div>
+          <div class="chip">LocalStorage on</div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <div class="title" id="group-title">Group Expenses</div>
+            <div class="subtitle" id="group-subtitle">Add people, log expenses, and settle balances when you need to.</div>
+          </div>
+        </header>
+
+        <section class="tab" id="tab-home">
+          <div class="hero">
+            <div>
+              <h1>Money should be the least awkward part of group life.</h1>
+              <p>
+                Track shared expenses, split across any subset of friends, and use smart settle to clear balances
+                with the minimum number of payments.
+              </p>
+              <div class="hero-actions">
+                <button class="btn" data-tab-link="people">Add people</button>
+                <button class="btn" data-tab-link="expenses">Add expenses</button>
+              </div>
+            </div>
+            <div class="hero-card">
+              <div class="hero-metric">
+                <span>Total Group Spend</span>
+                <strong id="metric-total">₹0.00</strong>
+              </div>
+              <div class="hero-metric">
+                <span>Open Balances</span>
+                <strong id="metric-open">₹0.00</strong>
+              </div>
+              <div class="hero-metric">
+                <span>Smart Settle Count</span>
+                <strong id="metric-count">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid">
+            <div class="card">
+              <h2>Recent Expenses</h2>
+              <div id="recent-expenses" class="list"></div>
+            </div>
+            <div class="card">
+              <h2>Group Balances</h2>
+              <div id="balance-list" class="list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab hidden" id="tab-dashboard">
+          <div class="grid">
+            <div class="card">
+              <h2>Group Summary</h2>
+              <div class="summary">
+                <div>
+                  <div class="label">Total People</div>
+                  <div id="summary-people" class="value">0</div>
+                </div>
+                <div>
+                  <div class="label">Total Expenses</div>
+                  <div id="summary-expenses" class="value">0</div>
+                </div>
+                <div>
+                  <div class="label">Total Spend</div>
+                  <div id="summary-spend" class="value">$0.00</div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <h2>Top Owed To</h2>
+              <div id="top-owed" class="list"></div>
+            </div>
+            <div class="card">
+              <h2>Top Owes</h2>
+              <div id="top-owes" class="list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab hidden" id="tab-people">
+          <div class="card">
+            <div class="card-head">
+              <h2>People</h2>
+              <button class="btn primary" data-open="person">Add Person</button>
+            </div>
+            <div id="people-list" class="list"></div>
+          </div>
+        </section>
+
+        <section class="tab hidden" id="tab-expenses">
+          <div class="card">
+            <div class="card-head">
+              <h2>Expenses</h2>
+              <button class="btn primary" data-open="expense">Add Expense</button>
+            </div>
+            <div id="expense-list" class="list"></div>
+          </div>
+        </section>
+
+        <section class="tab hidden" id="tab-settle">
+          <div class="card">
+            <div class="card-head">
+              <h2>Smart Settle</h2>
+              <button class="btn primary" id="run-settle">Generate Settlements</button>
+            </div>
+            <div class="note">
+              Smart settle minimizes the number of payments by matching top debtors with top creditors.
+            </div>
+            <div id="settle-list" class="list"></div>
+          </div>
+        </section>
+
+        <section class="tab hidden" id="tab-settings">
+          <div class="card">
+            <h2>Settings</h2>
+            <div class="settings">
+              <button class="btn" data-open="group">Create Group</button>
+              <button class="btn" id="seed-demo">Load Demo Data</button>
+              <button class="btn danger" id="reset-data">Reset All Data</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal hidden" id="modal-person">
+      <div class="modal-card">
+        <h3>Add Person</h3>
+        <form id="person-form">
+          <label>
+            Name
+            <input type="text" name="name" required />
+          </label>
+          <label>
+            Email (optional)
+            <input type="email" name="email" />
+          </label>
+          <label>
+            Color tag
+            <input type="color" name="color" value="#6a9cff" />
+          </label>
+          <div class="modal-actions">
+            <button type="button" class="btn" data-close="person">Cancel</button>
+            <button type="submit" class="btn primary">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="modal-expense">
+      <div class="modal-card">
+        <h3>Add Expense</h3>
+        <form id="expense-form">
+          <label>
+            Title
+            <input type="text" name="title" required />
+          </label>
+          <label>
+            Amount
+            <input type="number" name="amount" min="0" step="0.01" required />
+          </label>
+          <label>
+            Paid by
+            <select name="paidBy" id="expense-paid-by" required></select>
+          </label>
+          <label>
+            Split between (choose any subset)
+            <div id="expense-split" class="pill-grid"></div>
+          </label>
+          <label>
+            Notes (optional)
+            <textarea name="notes" rows="3"></textarea>
+          </label>
+          <div class="modal-actions">
+            <button type="button" class="btn" data-close="expense">Cancel</button>
+            <button type="submit" class="btn primary">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="modal-group">
+      <div class="modal-card">
+        <h3>Create Group</h3>
+        <form id="group-form">
+          <label>
+            Group name
+            <input type="text" name="groupName" required />
+          </label>
+          <label>
+            Description (optional)
+            <input type="text" name="groupDesc" />
+          </label>
+          <div class="modal-actions">
+            <button type="button" class="btn" data-close="group">Cancel</button>
+            <button type="submit" class="btn primary">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
